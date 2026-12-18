@@ -1,0 +1,108 @@
+###Todas las unidades estan dadas en micrometros
+clear;
+switchtolayout;
+
+#Alt -> Y, Anch -> X, Prof -> Z
+#-----Parametros Base
+
+Alt_SiO2=2;                                           
+Anc_SiO2=8;                                           
+Alt_Si=Alt_SiO2;                                                            
+Anc_Si=Anc_SiO2;
+  
+#----Parametros Acoplador Direccional.
+#No se cambia La longitud del S bend
+
+lw = 6;
+y_span = 7;
+#Considerar un F mayor que T para que no haya ningun problema
+F = 3;
+lc = (17.21388/2)*0.67;
+base_height = 0.4333335;
+base_width = 0.78999;
+gap = 0.3;
+ls__ = F*(y_span - gap); 
+#-----Parámetros Malla
+resol_z_FDE=50;                                       #Resolucion en x de la malla FDE
+resol_y_FDE=50;
+sale_FDE=1;
+
+#Parámetros de la luz entrante
+lambda = 1.561;
+sigma = 0.5;
+
+#Diferentes caminos
+#Se asume que es el impar el que termina pasando a la otra guia.
+#Para 0.789*1.5, el neff de la impar es 1.6043. Y para 0.789
+#La par es de 1.519641
+#Diferencia de fase en radianes
+dn_ = 1.6043 - 1.519641;
+
+#Hacemos un recorrido para las fases
+num_puntos_fase = 3; 
+#fases = linspace(0, 2*pi, num_puntos_fase);
+#example = 0;
+#fases = linspace(example, example, num_puntos_fase);
+fases = [3.27886 ,3.53412,0 ];
+
+data_P_sup  = zeros(num_puntos_fase);
+data_P_inf = zeros(num_puntos_fase);
+#No olvidar el close all antes en el for
+for (nn=1:num_puntos_fase){
+    fase = fases(nn);
+    #->Pi corresponde a aproximadamente lambda*fase*2/(2*pi*dn_)
+    path_length = lambda*fase/(2*pi*dn_);
+    
+    Geometria_MZI_prop;
+    Mallas_MZI_prop;
+    run;
+    #Generamos las graficas deseadas 
+    #Potencia por cada Brazo en comparacion con el brazo inicial
+    P_ini = getresult("monitor_T3", "P");  
+    P_sup =  getresult("monitor2_T1", "P");
+    P_inf = getresult("monitor2_T2", "P");
+    
+    #Arreglamos las y's.
+    #Sacamos los sample points del brazo inferior. Comprobamos manualmente
+    #que los brazos inicial e inferior tienen el mismo sampleo, por lo que
+    #Solo queda unir el intervalo del inferior con el del superior
+    
+    y_sup = P_sup.y;
+    y_inf = P_inf.y;
+    
+    #Mergeamos las dos y's
+    y_total = [y_inf; y_sup];
+    
+    #curva del monitor superior
+    
+    P_sup_line = sqrt((abs(pinch(pinch(pinch(P_sup.P), 2, 2), 2, 1))^2) + (abs(pinch(pinch(pinch(P_sup.P), 2, 2), 2, 2))^2));    
+    P_sup_extra = ones(length(y_inf))*P_sup_line(end);
+    P_sup_total = [P_sup_extra ; P_sup_line];
+    data_P_sup(nn) = max(P_sup_line);
+    ?max(P_sup_line);
+    ##monitor inicial
+    P_ini_line = sqrt((abs(pinch(pinch(pinch(P_ini.P), 2, 2), 2, 1))^2) + (abs(pinch(pinch(pinch(P_ini.P), 2, 2), 2, 2))^2));
+    P_ini_extra = ones(length(y_sup))*P_ini_line(end);
+    P_ini_total = [P_ini_line; P_ini_extra];
+    
+    ##monitor inferior
+    P_inf_line = sqrt((abs(pinch(pinch(pinch(P_inf.P), 2, 2), 2, 1))^2) + (abs(pinch(pinch(pinch(P_inf.P), 2, 2), 2, 2))^2));
+    P_inf_extra = ones(length(y_sup))*P_inf_line(end);
+    P_inf_total = [P_inf_line; P_inf_extra];
+    data_P_inf(nn) = max(P_inf_line);
+    ?max(P_inf_line);
+    ##plot
+    plot(
+        y_total, P_ini_total,
+        P_sup_total,
+        P_inf_total,
+        "y (m)", "Power", "Comparacion de Potencia por Brazos a Fase "+  num2str(fase)+ " rad"
+        );
+    filename_ = "Comparacion de Potencia a Fase "+ num2str(fase)+ " rad.png";
+    exportfigure(filename_);
+    closeall;
+}
+
+plot(fases, data_P_sup, data_P_inf, "Fase", "Potencia Máxima por el Brazo Superior", "Comportamiento del Mach-zehnder Implementado");
+filename = "Potencia en funcion de fase";
+exportfigure(filename);

@@ -1,0 +1,48 @@
+switchtolayout;
+
+#Diseñamos la malla VARFDTD
+select("varFDTD");
+set("z",0);
+set("y",0);
+set("x",x_center_base);
+set("x span", x_total);
+set("z span", (base_height + Alt_SiO2)*1e-6);
+set("y span", Y_base*1e-6);
+set("x0", -x_ref/2.02 - x_center_base);
+set("y0", -y_span*1e-6/2);
+?x_center_base;
+
+#to do: terminar de ubicar los testpoints
+test_points = [
+    #Testpoints del segundo Acoplador
+    #-x_ref/2.02,   -y_span*1e-6/2;
+     0 + x_center_base, 0;
+     -x_ref/2 + lw*1e-6/2 + x_center_base,   -y_span*1e-6/2; 
+     -lc*1e-6/2 + x_center_base , -(gap + base_width)*1e-6/2;
+     -lc*1e-6/2 + x_center_base, (gap + base_width)*1e-6/2;
+     -lc*1e-6/2 + x_center_base, 0;
+     lc*1e-6/2 + x_center_base, -(gap + base_width)*1e-6/2;
+     lc*1e-6/2 + x_center_base, (gap + base_width)*1e-6/2;
+     lc*1e-6/2 + x_center_base, 0;
+     x_ref/2 - lw*1e-6/2 + x_center_base,   -y_span*1e-6/2;
+     x_ref/2 - lw*1e-6/2 + x_center_base,   y_span*1e-6/2;
+     -x_ref/2 + lw*1e-6/2 + x_center_base,   y_span*1e-6/2;
+     #Tespoints del Primer acoplador
+      0 - x_center_base, 0;
+     -x_ref/2 + lw*1e-6/2 - x_center_base,   -y_span*1e-6/2; 
+     -lc*1e-6/2 - x_center_base , -(gap + base_width)*1e-6/2;
+     -lc*1e-6/2 - x_center_base, (gap + base_width)*1e-6/2;
+     -lc*1e-6/2 - x_center_base, 0;
+     lc*1e-6/2 - x_center_base, -(gap + base_width)*1e-6/2;
+     lc*1e-6/2 - x_center_base, (gap + base_width)*1e-6/2;
+     lc*1e-6/2 - x_center_base, 0;
+     x_ref/2 - lw*1e-6/2 - x_center_base,   -y_span*1e-6/2;
+     x_ref/2 - lw*1e-6/2 - x_center_base,   y_span*1e-6/2;
+     #Testpoints de los brazos
+     0, y_span*1e-6/2;
+     0, -y_span*1e-6/2 
+      ];
+
+
+set("test points", test_points);
+set("number of test points", 23);
