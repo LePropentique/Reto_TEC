@@ -1,0 +1,17 @@
+switchtolayout;
+
+#Principal_AcopladorDireccional;
+
+
+#Cambia parametros de la malla FDE que dependan del gap, ancho y altura    
+long_y_FDE= gap(ii)+(base_width*2)+2*sale_FDE;                                                       #Longitud en x de la malla FDE
+long_z_FDE= (base_height*2)+2*sale_FDE;  
+
+select("FDE");                                                             #Selecciona FDE
+set("z",(0)*1e-6);                                       #Centra en z la guia de onda
+set("z span",long_z_FDE*1e-6);                                              #Asigna la longitud en y  
+set("mesh cells z",long_z_FDE*resol_z_FDE);                                 #Asigna el numero de celdas en z
+set("y",0);                                                                 #Centra en y la malla FDE 
+set("y span",long_y_FDE*1e-6);                                              #Asigna la longitud en y 
+set("mesh cells y",long_y_FDE*resol_y_FDE);                                 #Asigna el numero de celdas en y 
+

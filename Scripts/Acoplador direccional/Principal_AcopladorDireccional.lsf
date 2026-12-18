@@ -1,0 +1,253 @@
+###Todas las unidades estan dadas en micrometros
+clear;
+switchtolayout;
+#Alt -> Y, Anch -> X, Prof -> Z
+
+#-----Parametros Base
+
+Alt_SiO2=2;                                           
+Anc_SiO2=8;                                           
+Alt_Si=Alt_SiO2;                                                            
+Anc_Si=Anc_SiO2;
+  
+#----Parametros Acoplador Direccional.
+#No se cambia La longitud del S bend
+
+lw = 5;
+y_span = 8;
+lc = 3;
+base_height = 0.43333335;
+#Queremos cambiar la anchura 
+base_width_ = 0.7899999;
+#base_width_ = 0.74;
+#El gap se evalua mas abajo
+#-----Parámetros Malla
+resol_z_FDE=200;                                       #Resolucion en x de la malla FDE
+resol_y_FDE=200;
+sale_FDE=1.5;
+
+#Parámetros de la luz entrante
+lambda_p = 0.82304*1e-6;  #revisar tema unidades
+lambda_s = 1.5617*1e-6;
+lambda_i = 0.5588*1e-6;
+
+lambda = [lambda_p, lambda_s, lambda_i]; #De interes
+num_lambda = size(lambda, 2);
+#num_lambda = 1; #Evaluar solo el pump
+?num_lambda;
+
+#Implementamos la busqueda de las geometrias
+gap_ini = 0.3; gap_fin=0.3; num_puntos_gap = 1;
+gap = linspace(gap_ini, gap_fin, num_puntos_gap);
+
+min_n =  1.2;
+max_n = 2.3;
+
+setanalysis("search", "in range");
+setanalysis("n1", max_n);
+setanalysis("n2", min_n);
+
+#neff_par_impar_array = matrix(num_puntos_gap, 4); #Matrices de 0 de dimension i,j (i->gaps distintos, j->caracteristicas) 
+#str = "neff_par_impar.txt";
+#write(str, num2str());
+
+#Guardado de datos en h5py
+num_puntos_anch =1;
+#Descomentar el de abajo cuando queramos  buscar varios 
+#base_width = linspace((0.65), (base_width_), num_puntos_anch);
+base_width = linspace((base_width_), (base_width_), num_puntos_anch);
+Data = zeros(num_puntos_gap, num_lambda, num_puntos_anch, 5);
+dataset = "/A";
+fname = "Datos_gap.h5";
+#Descomentar el de abajo cuando se repita la toma de datos
+rm(fname);
+
+gap_tmp = gap;
+base_width_tmp = base_width;
+
+gap = linspace(0.3,0.3,1);
+ii=1;
+base_width = linspace(0.789,0.789,1);
+kk=1;
+
+Geometria_AcopladorDireccional;
+Mallas_AcopladorDireccional;
+
+#selecciono modos par e impar para pump, signal e idler
+
+#Lambda pump
+
+setanalysis("wavelength", lambda_p);
+nmodes_t = findmodes;
+
+cleardcard("modopar_p");
+cleardcard("modoipar_p");
+selectmode("mode1");
+copydcard("mode1", "modopar_p");
+selectmode("mode2");
+copydcard("mode1", "modoipar_p");
+
+#lambda signal
+
+setanalysis("wavelength", lambda_s);
+nmodes_t = findmodes;
+
+cleardcard("modopar_s");
+cleardcard("modoipar_s");
+selectmode("mode1");
+copydcard("mode1", "modopar_s");
+selectmode("mode2");
+copydcard("mode1", "modoipar_s");
+
+#lambda idler
+
+setanalysis("wavelength", lambda_i);
+nmodes_t = findmodes;
+
+cleardcard("modopar_i");
+cleardcard("modoipar_i");
+selectmode("mode1");
+copydcard("mode1", "modopar_i");
+selectmode("mode2");
+copydcard("mode1", "modoipar_i");
+
+iter = 0;
+
+gap = gap_tmp;
+base_width = base_width_tmp;
+
+for(kk=1: num_puntos_anch){
+    for(ii=1: num_puntos_gap) {
+        Data(ii, 1) = gap(ii);
+        for(jj=1: num_lambda){
+            ?iter = iter+1;
+            
+            Geometria_AcopladorDireccional;
+            Mallas_AcopladorDireccional;
+                
+            setanalysis("wavelength", lambda(jj));
+            nmodes = findmodes;
+            
+            neff_modop = 0;
+            neff_modoip = 0;
+            max_overlapp = 0;
+            indexp = 0;
+            max_overlapip = 0;
+            if (nmodes < 1){
+                ?"No se encontraron modos"; 
+                } else{
+                    if(jj==1){
+                    for (nm=1:nmodes){
+                        mode_name = "mode"+num2str(nm);
+                        
+                        selectmode(mode_name);
+                        cleardcard("tmp_mode");
+                        copydcard(mode_name, "tmp_mode");
+                        
+                        out_p = overlap("modopar_p", "tmp_mode");
+
+                        overlapp_mag = abs(out_p(1));
+                        
+                        if(overlapp_mag > max_overlapp){
+                            max_overlapp = overlapp_mag;
+                            neff_modop = real(getdata(mode_name, "neff"));
+                            indexp = nm;
+                            }
+                        }
+                    for (nm=1:nmodes){
+                        mode_name = "mode"+num2str(nm);
+                        
+                        selectmode(mode_name);
+                        cleardcard("tmp_mode");
+                        copydcard(mode_name, "tmp_mode");
+                        
+                        out_ip = overlap("modoipar_p", "tmp_mode");
+
+                        overlapip_mag = abs(out_ip(1));
+                        
+                        if((overlapip_mag > max_overlapip)&(nm != indexp)){
+                            max_overlapip = overlapip_mag;
+                            neff_modoip = real(getdata(mode_name, "neff"));
+                            }
+                        }
+                        }
+                    if(jj==2){
+                    for (nm=1:nmodes){
+                        mode_name = "mode"+num2str(nm);
+                        
+                        selectmode(mode_name);
+                        cleardcard("tmp_mode");
+                        copydcard(mode_name, "tmp_mode");
+                        
+                        out_p = overlap("modopar_s", "tmp_mode");
+
+                        overlapp_mag = abs(out_p(1));
+                        
+                        if(overlapp_mag > max_overlapp){
+                            max_overlapp = overlapp_mag;
+                            neff_modop = real(getdata(mode_name, "neff"));
+                            indexp = nm;
+                            }
+                        }
+                    for (nm=1:nmodes){
+                        mode_name = "mode"+num2str(nm);
+                        
+                        selectmode(mode_name);
+                        cleardcard("tmp_mode");
+                        copydcard(mode_name, "tmp_mode");
+                        
+                        out_ip = overlap("modoipar_s", "tmp_mode");
+
+                        overlapip_mag = abs(out_ip(1));
+                        
+                        if((overlapip_mag > max_overlapip)&(nm != indexp)){
+                            max_overlapip = overlapip_mag;
+                            neff_modoip = real(getdata(mode_name, "neff"));
+                            }
+                        }
+                        }
+                    if(jj==3){
+                    for (nm=1:nmodes){
+                        mode_name = "mode"+num2str(nm);
+                        
+                        selectmode(mode_name);
+                        cleardcard("tmp_mode");
+                        copydcard(mode_name, "tmp_mode");
+                        
+                        out_p = overlap("modopar_i", "tmp_mode");
+
+                        overlapp_mag = abs(out_p(1));
+                        
+                        if(overlapp_mag > max_overlapp){
+                            max_overlapp = overlapp_mag;
+                            neff_modop = real(getdata(mode_name, "neff"));
+                            indexp = nm;
+                            }
+                        }
+                    for (nm=1:nmodes){
+                        mode_name = "mode"+num2str(nm);
+                        
+                        selectmode(mode_name);
+                        cleardcard("tmp_mode");
+                        copydcard(mode_name, "tmp_mode");
+                        
+                        out_ip = overlap("modoipar_i", "tmp_mode");
+
+                        overlapip_mag = abs(out_ip(1));
+                        
+                        if((overlapip_mag > max_overlapip)&(nm != indexp)){
+                            max_overlapip = overlapip_mag;
+                            neff_modoip = real(getdata(mode_name, "neff"));
+                            }
+                        }
+                        }
+                }
+                Data(ii, jj, kk, 1) = gap(ii);
+                Data(ii, jj, kk, 2) = neff_modop;
+                Data(ii, jj, kk, 3) = neff_modoip;
+                Data(ii, jj, kk, 4) = base_width(kk);
+                Data(ii, jj, kk, 5) = neff_modop - neff_modoip;
+            }#cierra longitudes de onda
+        }#cierra gaps
+    }#cierra anchos
+h5write(fname, dataset, Data);
