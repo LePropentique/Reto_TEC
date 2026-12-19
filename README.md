@@ -108,7 +108,13 @@ Power in each arm along the coupler:
 
 ![Directional coupler power](resultados/Acoplador%20direccional/pot_separador_1.561_17.21-0.5-0.67.png)
 
-**Mach–Zehnder.** Output power per arm at φ = π:
+**Mach–Zehnder, field intensity (varFDTD).** |E|² through the MZI built from two 50:50
+couplers (η = 1/2): the first coupler splits the input, the arms accumulate the phase difference,
+and the second coupler recombines them.
+
+![MZI field intensity with 50:50 couplers](resultados/Mach%20Zehnder/eta_0.5_exp_Long.png)
+
+Output power per arm at φ = π:
 
 ![MZI power at phase pi](resultados/Mach%20Zehnder/Comparador%20Potencia%20Pi.png)
 
