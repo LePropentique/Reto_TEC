@@ -87,11 +87,28 @@ propagates the full spectral (Schmidt-mode) state from the source through the ne
 
 ## Results
 
-Power transfer in the directional coupler (λ = 1.561 µm):
+**Circuit layout.** Perspective view of the Lumerical design: the six waveguide paths and the
+directional couplers of the CNOT network on the Si₃N₄/SiO₂ stack.
+
+![Perspective view of the circuit design](resultados/Diseno/Vista_Perspectiva.png)
+
+**Directional coupler, field intensity (varFDTD, λ = 1.561 µm).** Normalized |E|² along the
+propagation direction for two coupler lengths.
+
+50:50 splitter (L = 0.5 × 17.21 µm): the input power divides equally between the two output arms.
+
+![Directional coupler as a 50:50 splitter](resultados/Acoplador%20direccional/ampl_1.561_17.21-0.5.png)
+
+Full cross-coupling (gap 0.3 µm, L = 23.262 µm): the power transfers completely to the second
+waveguide.
+
+![Directional coupler with full power transfer](resultados/Acoplador%20direccional/ampl_1.561_0.3_23.262-0.74.png)
+
+Power in each arm along the coupler:
 
 ![Directional coupler power](resultados/Acoplador%20direccional/pot_separador_1.561_17.21-0.5-0.67.png)
 
-Output power per arm of the MZI at φ = π:
+**Mach–Zehnder.** Output power per arm at φ = π:
 
 ![MZI power at phase pi](resultados/Mach%20Zehnder/Comparador%20Potencia%20Pi.png)
 
@@ -106,7 +123,7 @@ Scripts/                        Lumerical scripts (.lsf)
 ├── Geometria/                  Waveguide cross-section sweep (FDE)
 ├── Acoplador direccional/      Coupler supermodes (FDE) and propagation (varFDTD)
 └── MZI/                        Mach–Zehnder propagation (varFDTD)
-resultados/                     Figures and videos
+resultados/                     Figures, videos and circuit layout (Diseno/)
 ```
 
 ## Requirements and notes
