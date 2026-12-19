@@ -87,7 +87,7 @@ propagates the full spectral (Schmidt-mode) state from the source through the ne
 
 ## Results
 
-**Circuit layout.** Perspective view of the Lumerical design: the six waveguide paths and the
+**Circuit layout.** Perspective view of the Lumerical design: the waveguide paths and the
 directional couplers of the CNOT network on the Si₃N₄/SiO₂ stack.
 
 ![Perspective view of the circuit design](resultados/Diseno/Vista_Perspectiva.png)
